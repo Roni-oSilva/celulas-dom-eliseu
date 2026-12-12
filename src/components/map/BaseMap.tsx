@@ -3,9 +3,6 @@ import { MapContainer, TileLayer, ZoomControl, useMap } from 'react-leaflet'
 import type { Map as LMap } from 'leaflet'
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { setWorkerUrl } from 'maplibre-gl'
-// o Vite empacota o worker do MapLibre num arquivo próprio e nos dá a URL dele
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { loadAppleStyle } from './appleStyle'
 import { DEFAULT_ZOOM, DOM_ELISEU_CENTER, cn } from '@/lib/utils'
 import type { LatLng } from '@/types'
@@ -21,8 +18,6 @@ function Expose({ onReady }: { onReady?: (m: LMap) => void }) {
   }, [map, onReady])
   return null
 }
-
-setWorkerUrl(workerUrl)
 
 /** Mapa vetorial no estilo Apple (OpenFreeMap). Se não carregar, usa o OpenStreetMap. */
 function AppleBase() {
