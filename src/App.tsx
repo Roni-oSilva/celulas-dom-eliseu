@@ -16,6 +16,7 @@ const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'))
 const AdminCells = lazy(() => import('@/pages/admin/AdminCells'))
 const AdminCellForm = lazy(() => import('@/pages/admin/AdminCellForm'))
 const AdminChurch = lazy(() => import('@/pages/admin/AdminChurch'))
+const AdminPlace = lazy(() => import('@/pages/admin/AdminPlace'))
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()
@@ -70,6 +71,7 @@ function AnimatedRoutes() {
           <Route path="celulas/nova" element={<AdminCellForm />} />
           <Route path="celulas/:id" element={<AdminCellForm />} />
           <Route path="igreja" element={<AdminChurch />} />
+          <Route path="posicionar" element={<AdminPlace />} />
         </Route>
         <Route path="*" element={<Page><NotFound /></Page>} />
       </Routes>

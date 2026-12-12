@@ -341,6 +341,11 @@ export default function MapPage() {
 
       <FiltersSheet open={filtersOpen} onClose={() => setFiltersOpen(false)} resultCount={ranked.length} onClear={clearAll} value={filters} onChange={setFilters} cells={cells} neighborhoods={neighborhoods} />
       <LocateDialog open={locateOpen} onClose={() => setLocateOpen(false)} onPick={pickOrigin} cells={cells} neighborhoods={neighborhoods} />
+      {!loading && !error && cells.length > 0 && !cells.some((c) => c.latitude != null) && (
+        <div className="pointer-events-none absolute inset-x-0 top-[180px] z-[400] flex justify-center px-6">
+          <span className="rounded-full bg-white/95 px-4 py-2 text-center text-sm font-medium text-ink-700 shadow-card">Os locais das células estão sendo marcados — veja os endereços na lista</span>
+        </div>
+      )}
       {!loading && !error && cells.length === 0 && (
         <div className="pointer-events-none absolute inset-x-0 top-[180px] z-[400] flex justify-center px-6">
           <span className="rounded-full bg-white/95 px-4 py-2 text-sm font-medium text-ink-700 shadow-card">Mapa pronto — as células serão adicionadas em breve</span>

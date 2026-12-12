@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Church, ExternalLink, LayoutDashboard, Loader2, LogOut, Plus, Users } from 'lucide-react'
+import { Church, ExternalLink, MapPin, LayoutDashboard, Loader2, LogOut, Plus, Users } from 'lucide-react'
 import { Logo } from '@/components/layout/Logo'
 import { buttonClass } from '@/components/ui/button'
 import { useAdmin } from '@/hooks/useAdmin'
@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils'
 const nav = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/celulas', label: 'Células', icon: Users, end: false },
+  { to: '/admin/posicionar', label: 'Posicionar no mapa', icon: MapPin, end: false },
   { to: '/admin/igreja', label: 'Igreja', icon: Church, end: false },
 ]
 

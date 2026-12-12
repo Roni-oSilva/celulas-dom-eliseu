@@ -67,6 +67,13 @@ export default function AdminDashboard() {
         </Link>
       )}
 
+      {cells.some((c) => c.latitude == null) && (
+        <Link to="/admin/posicionar" className="flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900 transition hover:bg-brand-100">
+          <MapPin className="h-5 w-5 shrink-0 text-brand-600" />
+          <span><b>{cells.filter((c) => c.latitude == null).length} células ainda sem local no mapa.</b> Clique aqui para marcar cada uma com um clique.</span>
+        </Link>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat icon={Users} label="Células cadastradas" value={cells.length} tone="dark" />
         <Stat icon={CheckCircle2} label="Células ativas" value={derived.active} tone="brand" delay={0.05} />

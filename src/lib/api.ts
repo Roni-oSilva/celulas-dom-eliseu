@@ -7,7 +7,7 @@
 import { supabase, isSupabaseConfigured } from './supabase'
 import { uid } from './utils'
 import type { AnalyticsEvent, AnalyticsSummary, Cell, CellInput, Church } from '@/types'
-import { SEED_CELLS, SEED_CHURCH } from '@/data/seed'
+import { SEED_CELLS, SEED_CHURCH, SEED_VERSION } from '@/data/seed'
 
 const LS = {
   church: 'esc:church',
@@ -32,6 +32,15 @@ function lsSet(k: string, v: unknown) {
     throw new Error('Não foi possível salvar neste navegador (armazenamento cheio ou bloqueado).')
   }
 }
+
+// quando os dados iniciais mudam de versão, descarta a cópia antiga salva no navegador
+try {
+  if (!isSupabaseConfigured && localStorage.getItem('esc:seed') !== SEED_VERSION) {
+    localStorage.removeItem(LS.cells)
+    localStorage.removeItem(LS.church)
+    localStorage.setItem('esc:seed', SEED_VERSION)
+  }
+} catch { /* ignore */ }
 
 /** Modo local: começa com as células enviadas pela igreja (src/data/seed.ts). */
 function localCells(): Cell[] {
@@ -327,3 +336,8 @@ export function onAuthChange(cb: () => void) {
 }
 
 export { isSupabaseConfigured }
+
+/** Exporta células e igreja (modo local) para levar ao site/banco. */
+export async function exportData() {
+  return { version: SEED_VERSION, church: await getChurch(), cells: await listAllCells() }
+}
