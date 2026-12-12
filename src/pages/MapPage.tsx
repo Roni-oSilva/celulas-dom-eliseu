@@ -59,7 +59,7 @@ export default function MapPage() {
   const fitAll = useCallback(() => {
     const m = mapRef.current
     if (!m) return
-    const pts: L.LatLngExpression[] = cells.map((c) => [c.latitude, c.longitude])
+    const pts: L.LatLngExpression[] = cells.flatMap((c) => (c.latitude != null && c.longitude != null ? [[c.latitude, c.longitude] as L.LatLngExpression] : []))
     if (church?.latitude != null && church.longitude != null) pts.push([church.latitude, church.longitude])
     if (pts.length >= 2) m.fitBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 16 })
     else if (pts.length === 1) m.setView(pts[0], 16)
@@ -72,7 +72,7 @@ export default function MapPage() {
 
   const flyToCell = useCallback((c: Cell) => {
     const m = mapRef.current
-    if (!m) return
+    if (!m || c.latitude == null || c.longitude == null) return
     const target = L.latLng(c.latitude, c.longitude)
     const zoom = Math.max(m.getZoom(), 16)
     if (!isDesktop) {
@@ -102,8 +102,8 @@ export default function MapPage() {
     track('nearby')
     const m = mapRef.current
     if (!m) return
-    const near = withDistance(cells, o.pos).slice(0, 3)
-    const pts: L.LatLngExpression[] = [[o.pos.lat, o.pos.lng], ...near.map((r) => [r.cell.latitude, r.cell.longitude] as L.LatLngExpression)]
+    const near = withDistance(cells, o.pos).filter((r) => r.km !== null).slice(0, 3)
+    const pts: L.LatLngExpression[] = [[o.pos.lat, o.pos.lng], ...near.map((r) => [r.cell.latitude!, r.cell.longitude!] as L.LatLngExpression)]
     if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { padding: [70, 70], maxZoom: 16 })
     else m.setView([o.pos.lat, o.pos.lng], 15)
     setSheet('full')
@@ -192,10 +192,10 @@ export default function MapPage() {
   const map = (
     <BaseMap onReady={(m) => { mapRef.current = m }} className="z-0">
       <ChurchMarker church={church} />
-      {cells.map((c) => (
+      {cells.filter((c) => c.latitude != null && c.longitude != null).map((c) => (
         <Marker
           key={c.id}
-          position={[c.latitude, c.longitude]}
+          position={[c.latitude!, c.longitude!]}
           icon={cellIcon({ audience: c.target_audience, active: c.id === selectedId, dim: !visibleIds.has(c.id) })}
           zIndexOffset={c.id === selectedId ? 900 : visibleIds.has(c.id) ? 100 : 0}
           title={c.name}

@@ -1,5 +1,5 @@
 import type { Cell, LatLng } from '@/types'
-import { distanceKm, normalize, periodOf, type Period } from './utils'
+import { cellPos, distanceKm, normalize, periodOf, type Period } from './utils'
 import { cellTypeOf } from './cellTypes'
 
 export interface Filters {
@@ -39,18 +39,18 @@ export function applyFilters(cells: Cell[], f: Filters) {
 
 /** Centro aproximado de um bairro, calculado a partir das células cadastradas nele (nunca inventado). */
 export function neighborhoodCenter(cells: Cell[], neighborhood: string): LatLng | null {
-  const list = cells.filter((c) => normalize(c.neighborhood) === normalize(neighborhood))
+  const list = cells.filter((c) => normalize(c.neighborhood) === normalize(neighborhood) && cellPos(c))
   if (!list.length) return null
   return {
-    lat: list.reduce((s, c) => s + c.latitude, 0) / list.length,
-    lng: list.reduce((s, c) => s + c.longitude, 0) / list.length,
+    lat: list.reduce((s, c) => s + c.latitude!, 0) / list.length,
+    lng: list.reduce((s, c) => s + c.longitude!, 0) / list.length,
   }
 }
 
 export function withDistance(cells: Cell[], origin: LatLng | null) {
   return cells
-    .map((c) => ({ cell: c, km: origin ? distanceKm(origin, { lat: c.latitude, lng: c.longitude }) : null }))
-    .sort((a, b) => (a.km ?? 0) - (b.km ?? 0) || a.cell.name.localeCompare(b.cell.name))
+    .map((c) => { const p = cellPos(c); return { cell: c, km: origin && p ? distanceKm(origin, p) : null } })
+    .sort((a, b) => (origin ? (a.km ?? 1e9) - (b.km ?? 1e9) : 0) || a.cell.name.localeCompare(b.cell.name, 'pt-BR'))
 }
 
 // --------------------------------------------------------------- Recomendação
@@ -79,7 +79,8 @@ export function recommend(cells: Cell[], p: Preferences, origin: LatLng | null):
     let pts = 0
     const reasons: string[] = []
     const misses: string[] = []
-    const km = origin ? distanceKm(origin, { lat: c.latitude, lng: c.longitude }) : null
+    const pos = cellPos(c)
+    const km = origin && pos ? distanceKm(origin, pos) : null
 
     if (p.neighborhood !== null) {
       if (normalize(c.neighborhood) === normalize(p.neighborhood)) { pts += weights.neighborhood; reasons.push('No seu bairro') }
@@ -108,5 +109,5 @@ export function recommend(cells: Cell[], p: Preferences, origin: LatLng | null):
 
   return out
     .filter((r) => (total ? r.score > 0 : true))
-    .sort((a, b) => b.score - a.score || (a.km ?? 0) - (b.km ?? 0))
+    .sort((a, b) => b.score - a.score || (a.km ?? 1e9) - (b.km ?? 1e9))
 }

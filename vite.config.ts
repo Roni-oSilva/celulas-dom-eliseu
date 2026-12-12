@@ -11,6 +11,7 @@ export default defineConfig({
         manualChunks: {
           react: ['react', 'react-dom', 'react-router-dom'],
           map: ['leaflet', 'react-leaflet'],
+          maplibre: ['maplibre-gl', '@maplibre/maplibre-gl-leaflet'],
           motion: ['framer-motion'],
           supabase: ['@supabase/supabase-js'],
         },

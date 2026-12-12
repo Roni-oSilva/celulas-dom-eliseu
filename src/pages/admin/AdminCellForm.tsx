@@ -16,7 +16,7 @@ import type { Cell, CellInput } from '@/types'
 
 const blank: CellInput = {
   name: '', description: null, neighborhood: '', address: null, reference_point: null,
-  latitude: NaN, longitude: NaN, leader_name: null, leader_whatsapp: null, whatsapp_public: false,
+  latitude: null, longitude: null, location_approx: false, leader_name: null, leader_whatsapp: null, whatsapp_public: false,
   meeting_day: 3, meeting_time: '19:30', target_audience: null, age_group: null, extra_info: null,
   participants_count: null, cover_image: null, status: 'active',
 }
@@ -64,14 +64,13 @@ export default function AdminCellForm() {
   const set = <K extends keyof CellInput>(k: K, v: CellInput[K]) => { setForm((f) => ({ ...f, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })) }
   const text = (k: keyof CellInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(k, (e.target.value || null) as never)
 
-  const hasLocation = Number.isFinite(form.latitude) && Number.isFinite(form.longitude)
+  const hasLocation = form.latitude != null && form.longitude != null && Number.isFinite(form.latitude) && Number.isFinite(form.longitude)
 
   const validate = () => {
     const e: Errors = {}
     if (!form.name.trim()) e.name = 'Informe o nome da célula.'
     if (!form.neighborhood.trim()) e.neighborhood = 'Informe o bairro.'
     if (cellTypeOf(form.target_audience).key === 'outros') e.target_audience = 'Escolha o tipo: Homens, Mulheres ou Crianças.'
-    if (!hasLocation) e.location = 'Marque a localização no mapa.'
     if (!/^\d{2}:\d{2}/.test(form.meeting_time)) e.meeting_time = 'Informe o horário.'
     if (form.leader_whatsapp && onlyDigits(form.leader_whatsapp).length < 10) e.leader_whatsapp = 'Número incompleto (inclua o DDD).'
     if (form.whatsapp_public && !form.leader_whatsapp) e.leader_whatsapp = 'Informe o número ou desmarque a autorização.'
@@ -115,7 +114,7 @@ export default function AdminCellForm() {
     finally { setDeleting(false) }
   }
 
-  const previewCell = useMemo<Cell>(() => ({ ...form, id: id ?? 'preview', created_at: '', updated_at: '', name: form.name || 'Nome da célula', neighborhood: form.neighborhood || 'Bairro', latitude: form.latitude || 0, longitude: form.longitude || 0 }), [form, id])
+  const previewCell = useMemo<Cell>(() => ({ ...form, id: id ?? 'preview', created_at: '', updated_at: '', name: form.name || 'Nome da célula', neighborhood: form.neighborhood || 'Bairro', latitude: hasLocation ? form.latitude : null, longitude: hasLocation ? form.longitude : null }), [form, id])
 
   if (loading) return <div className="mx-auto max-w-5xl space-y-4"><Skeleton className="h-12 w-64" /><Skeleton className="h-96 rounded-3xl" /></div>
 
@@ -194,14 +193,15 @@ export default function AdminCellForm() {
                 church={church}
                 audience={form.target_audience}
                 initialQuery={[form.address, form.neighborhood].filter(Boolean).join(', ')}
-                value={hasLocation ? { lat: form.latitude, lng: form.longitude } : null}
-                onChange={(p) => { setForm((f) => ({ ...f, latitude: p.lat, longitude: p.lng })); setErrors((e) => ({ ...e, location: undefined })) }}
+                value={hasLocation ? { lat: form.latitude!, lng: form.longitude! } : null}
+                onChange={(p) => { setForm((f) => ({ ...f, latitude: p.lat, longitude: p.lng, location_approx: false })); setErrors((e) => ({ ...e, location: undefined })) }}
               />
-              {errors.location && <p className="mt-2 text-xs font-medium text-red-600">{errors.location}</p>}
+              {!hasLocation && <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">Sem localização marcada, a célula aparece na lista com “localização a confirmar”, mas não ganha pino no mapa.</p>}
+              {hasLocation && form.location_approx && <p className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">Localização aproximada (meio da rua). Arraste o pino até a casa certa para ficar exata.</p>}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Latitude" htmlFor="lat"><Input id="lat" type="number" step="any" value={hasLocation ? form.latitude : ''} onChange={(e) => set('latitude', parseFloat(e.target.value))} /></Field>
-              <Field label="Longitude" htmlFor="lng"><Input id="lng" type="number" step="any" value={hasLocation ? form.longitude : ''} onChange={(e) => set('longitude', parseFloat(e.target.value))} /></Field>
+              <Field label="Latitude" htmlFor="lat"><Input id="lat" type="number" step="any" value={form.latitude ?? ''} onChange={(e) => set('latitude', e.target.value === '' ? null : parseFloat(e.target.value))} /></Field>
+              <Field label="Longitude" htmlFor="lng"><Input id="lng" type="number" step="any" value={form.longitude ?? ''} onChange={(e) => set('longitude', e.target.value === '' ? null : parseFloat(e.target.value))} /></Field>
             </div>
           </Section>
 

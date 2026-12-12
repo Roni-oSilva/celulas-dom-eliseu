@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { CalendarDays, ChevronRight, Clock, Info, MapPin, MessageCircle, Navigation, User, Users, X } from 'lucide-react'
 import type { Cell, Church } from '@/types'
-import { WEEKDAYS, cn, directionsLink, formatDistance, formatTime, formatMeeting } from '@/lib/utils'
+import { WEEKDAYS, cellPos, cn, directionsForCell, formatDistance, formatTime, formatMeeting } from '@/lib/utils'
 import { participateLink } from '@/lib/contact'
 import { cellTypeOf } from '@/lib/cellTypes'
 import { TypePin } from './TypePin'
@@ -127,7 +127,7 @@ export function CellCard({ cell, church, km, onClose, compact }: { cell: Cell; c
             </Link>
           )}
           <a
-            href={directionsLink({ lat: cell.latitude, lng: cell.longitude })}
+            href={directionsForCell(cell)}
             target="_blank"
             rel="noreferrer"
             onClick={() => track('route_click', cell.id)}
@@ -136,6 +136,11 @@ export function CellCard({ cell, church, km, onClose, compact }: { cell: Cell; c
             <Navigation className="h-4 w-4" /> COMO CHEGAR
           </a>
         </div>
+        {!cellPos(cell) ? (
+          <p className="flex items-start gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Localização no mapa a confirmar. Use o endereço acima ou fale com a liderança.</p>
+        ) : cell.location_approx ? (
+          <p className="flex items-start gap-1.5 text-xs text-ink-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />O pino mostra a rua; confira o número no endereço.</p>
+        ) : null}
         {contact?.via === 'church' && (
           <p className="flex items-start gap-1.5 text-xs text-ink-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />O contato é feito pela igreja, que vai te apresentar ao líder.</p>
         )}

@@ -7,8 +7,9 @@ export interface Cell {
   neighborhood: string
   address: string | null
   reference_point: string | null
-  latitude: number
-  longitude: number
+  latitude: number | null // null = localização a confirmar (não aparece no mapa)
+  longitude: number | null
+  location_approx: boolean // pino no meio da rua, sem o número exato
   leader_name: string | null
   leader_whatsapp: string | null
   whatsapp_public: boolean

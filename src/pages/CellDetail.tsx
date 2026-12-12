@@ -15,7 +15,7 @@ import { useData } from '@/hooks/useData'
 import { useToast } from '@/hooks/useToast'
 import { getPublicCell, track } from '@/lib/api'
 import { participateLink } from '@/lib/contact'
-import { WEEKDAYS_FULL, directionsLink, formatTime } from '@/lib/utils'
+import { WEEKDAYS_FULL, directionsForCell, formatTime } from '@/lib/utils'
 import type { Cell } from '@/types'
 
 export default function CellDetail() {
@@ -117,12 +117,19 @@ export default function CellDetail() {
                 {(cell.address || cell.reference_point) && (
                   <p className="px-5 pb-4 text-sm text-ink-600">{cell.address}{cell.reference_point && <><br /><span className="text-ink-500">Referência: {cell.reference_point}</span></>}</p>
                 )}
-                <div className="h-72">
-                  <BaseMap center={{ lat: cell.latitude, lng: cell.longitude }} zoom={16} scrollWheelZoom={false}>
-                    <ChurchMarker church={church} />
-                    <Marker position={[cell.latitude, cell.longitude]} icon={icon} />
-                  </BaseMap>
-                </div>
+                {cell.latitude != null && cell.longitude != null ? (
+                  <>
+                    {cell.location_approx && <p className="px-5 pb-3 text-xs text-ink-500">O pino mostra a rua; confira o número no endereço.</p>}
+                    <div className="h-72">
+                      <BaseMap center={{ lat: cell.latitude, lng: cell.longitude }} zoom={16} scrollWheelZoom={false}>
+                        <ChurchMarker church={church} />
+                        <Marker position={[cell.latitude, cell.longitude]} icon={icon} />
+                      </BaseMap>
+                    </div>
+                  </>
+                ) : (
+                  <p className="mx-5 mb-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900">A localização desta célula no mapa ainda está sendo confirmada. Use o endereço acima ou o botão “Traçar rota”.</p>
+                )}
               </section>
             </div>
 
@@ -139,7 +146,7 @@ export default function CellDetail() {
                   ) : (
                     <p className="rounded-2xl bg-white/10 p-4 text-sm text-white/80">Para participar, procure a liderança da igreja{church?.address ? ` em ${church.address}` : ''} — vão te receber com alegria!</p>
                   )}
-                  <a href={directionsLink({ lat: cell.latitude, lng: cell.longitude })} target="_blank" rel="noreferrer" onClick={() => track('route_click', cell.id)} className={buttonClass('primary', 'lg', 'w-full')}>
+                  <a href={directionsForCell(cell)} target="_blank" rel="noreferrer" onClick={() => track('route_click', cell.id)} className={buttonClass('primary', 'lg', 'w-full')}>
                     <Navigation className="h-5 w-5" /> Traçar rota
                   </a>
                 </div>

@@ -7,6 +7,7 @@
 import { supabase, isSupabaseConfigured } from './supabase'
 import { uid } from './utils'
 import type { AnalyticsEvent, AnalyticsSummary, Cell, CellInput, Church } from '@/types'
+import { SEED_CELLS, SEED_CHURCH } from '@/data/seed'
 
 const LS = {
   church: 'esc:church',
@@ -30,6 +31,11 @@ function lsSet(k: string, v: unknown) {
   } catch (e) {
     throw new Error('Não foi possível salvar neste navegador (armazenamento cheio ou bloqueado).')
   }
+}
+
+/** Modo local: começa com as células enviadas pela igreja (src/data/seed.ts). */
+function localCells(): Cell[] {
+  return lsGet<Cell[]>(LS.cells, SEED_CELLS).map((c) => ({ ...c, location_approx: c.location_approx ?? false }))
 }
 
 function fail(error: { message: string } | null): asserts error is null {
@@ -68,7 +74,7 @@ export async function getChurch(): Promise<Church> {
     fail(error)
     return (data as Church) ?? emptyChurch()
   }
-  return lsGet<Church>(LS.church, emptyChurch())
+  return lsGet<Church>(LS.church, SEED_CHURCH)
 }
 
 export async function saveChurch(patch: Partial<Church>): Promise<Church> {
@@ -84,7 +90,7 @@ export async function saveChurch(patch: Partial<Church>): Promise<Church> {
     fail(error)
     return data as Church
   }
-  const next = { ...lsGet<Church>(LS.church, emptyChurch()), ...patch }
+  const next = { ...lsGet<Church>(LS.church, SEED_CHURCH), ...patch }
   lsSet(LS.church, next)
   return next
 }
@@ -96,7 +102,7 @@ export async function listPublicCells(): Promise<Cell[]> {
     fail(error)
     return (data ?? []) as Cell[]
   }
-  return lsGet<Cell[]>(LS.cells, [])
+  return localCells()
     .filter((c) => c.status === 'active')
     .map(maskCell)
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -108,7 +114,7 @@ export async function getPublicCell(id: string): Promise<Cell | null> {
     fail(error)
     return (data as Cell) ?? null
   }
-  const c = lsGet<Cell[]>(LS.cells, []).find((x) => x.id === id && x.status === 'active')
+  const c = localCells().find((x) => x.id === id && x.status === 'active')
   return c ? maskCell(c) : null
 }
 
@@ -119,7 +125,7 @@ export async function listAllCells(): Promise<Cell[]> {
     fail(error)
     return (data ?? []) as Cell[]
   }
-  return lsGet<Cell[]>(LS.cells, []).sort((a, b) => b.created_at.localeCompare(a.created_at))
+  return localCells().sort((a, b) => b.created_at.localeCompare(a.created_at))
 }
 
 export async function getCell(id: string): Promise<Cell | null> {
@@ -128,7 +134,7 @@ export async function getCell(id: string): Promise<Cell | null> {
     fail(error)
     return (data as Cell) ?? null
   }
-  return lsGet<Cell[]>(LS.cells, []).find((x) => x.id === id) ?? null
+  return localCells().find((x) => x.id === id) ?? null
 }
 
 export async function createCell(input: CellInput): Promise<Cell> {
@@ -139,7 +145,7 @@ export async function createCell(input: CellInput): Promise<Cell> {
   }
   const now = new Date().toISOString()
   const cell: Cell = { ...input, id: uid(), created_at: now, updated_at: now }
-  lsSet(LS.cells, [cell, ...lsGet<Cell[]>(LS.cells, [])])
+  lsSet(LS.cells, [cell, ...localCells()])
   return cell
 }
 
@@ -149,7 +155,7 @@ export async function updateCell(id: string, patch: Partial<CellInput>): Promise
     fail(error)
     return data as Cell
   }
-  const all = lsGet<Cell[]>(LS.cells, [])
+  const all = localCells()
   const i = all.findIndex((c) => c.id === id)
   if (i < 0) throw new Error('Célula não encontrada.')
   all[i] = { ...all[i], ...patch, updated_at: new Date().toISOString() }
@@ -163,7 +169,7 @@ export async function deleteCell(id: string): Promise<void> {
     fail(error)
     return
   }
-  lsSet(LS.cells, lsGet<Cell[]>(LS.cells, []).filter((c) => c.id !== id))
+  lsSet(LS.cells, localCells().filter((c) => c.id !== id))
 }
 
 // ------------------------------------------------------------------ Imagens

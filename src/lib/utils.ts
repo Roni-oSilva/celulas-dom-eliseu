@@ -90,3 +90,16 @@ export function normalize(s: string) {
 export function uid() {
   return crypto.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36)
 }
+
+/** Posição da célula, ou null se a localização ainda não foi marcada. */
+export function cellPos(c: { latitude: number | null; longitude: number | null }): LatLng | null {
+  return c.latitude != null && c.longitude != null ? { lat: c.latitude, lng: c.longitude } : null
+}
+
+/** Link de rota: pelas coordenadas, ou pela busca do endereço quando ainda não há pino. */
+export function directionsForCell(c: Pick<Cell, 'latitude' | 'longitude' | 'address' | 'neighborhood'>) {
+  const p = cellPos(c)
+  if (p) return directionsLink(p)
+  const q = [c.address, c.neighborhood, 'Dom Eliseu - PA'].filter(Boolean).join(', ')
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`
+}

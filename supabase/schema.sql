@@ -31,8 +31,9 @@ create table if not exists public.cells (
   neighborhood      text not null,
   address           text,
   reference_point   text,
-  latitude          double precision not null,
-  longitude         double precision not null,
+  latitude          double precision,          -- null = localização a confirmar
+  longitude         double precision,
+  location_approx   boolean not null default false, -- pino na rua, sem o número exato
   leader_name       text,
   leader_whatsapp   text,
   whatsapp_public   boolean not null default false, -- líder autorizou divulgar o contato?
@@ -97,7 +98,7 @@ create or replace view public.public_cells
 with (security_invoker = false) as
 select
   id, name, description, neighborhood, address, reference_point,
-  latitude, longitude, leader_name,
+  latitude, longitude, location_approx, leader_name,
   case when whatsapp_public then leader_whatsapp else null end as leader_whatsapp,
   whatsapp_public, meeting_day, meeting_time, target_audience, age_group,
   extra_info, participants_count, cover_image, status, created_at, updated_at

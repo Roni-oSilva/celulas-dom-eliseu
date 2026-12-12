@@ -21,7 +21,9 @@ Plataforma web para as pessoas de Dom Eliseu – PA encontrarem uma célula pert
 
 **Privacidade:** o WhatsApp do líder só fica público quando o administrador marca **"O líder autorizou divulgar o WhatsApp"**. Sem essa autorização, o número fica só no banco e o botão "Quero participar" leva ao WhatsApp da igreja. O bloqueio acontece no próprio banco (view `public_cells`), não só na tela.
 
-**Nenhum dado inventado:** o projeto não vem com células, endereços nem coordenadas. O marcador da igreja só aparece depois de você marcar o local no painel.
+**Células cadastradas:** as 27 células enviadas pela igreja estão em `src/data/seed.ts` (encontros às quintas, 19h30). As coordenadas foram buscadas no OpenStreetMap pela rua, sem o número da casa, então os pinos são aproximados. Seis endereços não foram encontrados e aparecem como "localização a confirmar" até alguém marcar o local no painel. Ao configurar o Supabase, rode também `supabase/seed.sql` para levar essas células ao banco.
+
+**Mapa:** visual no estilo Apple Maps, feito com o OpenFreeMap (gratuito e sem chave), sem pontos de interesse nem aeroporto. Se ele não carregar, o site usa o OpenStreetMap.
 
 ---
 
